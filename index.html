@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Movie Cocktail Lounge — Interactive DAKboard</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0c0e12;
+      --pine-top: rgba(15, 40, 30, 0.84);
+      --velvet-bottom: rgba(34, 15, 20, 0.88);
+      --glass-card: rgba(20, 26, 28, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --gold: #f5c36b;
+      --gold-deep: #c98e38;
+      --gold-glow: rgba(245, 195, 107, 0.65);
+      --cranberry: #c93b4b;
+      --cranberry-dark: #7a1c26;
+      --pine: #48a878;
+      --text-main: #f8f6f0;
+      --text-muted: #c2c8c5;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      user-select: none;
+    }
+
+    /* ================= LEFT/CENTER SCENE STAGE ================= */
+    .stage-wrapper {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b1714 0%, #090a0d 100%);
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .scene-container {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #1a1512;
+    }
+
+    .scene-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Top-left controls */
+    .top-controls {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: rgba(15, 22, 20, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 195, 107, 0.28);
+      color: var(--text-main);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(245, 195, 107, 0.2);
+      border-color: var(--gold);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6c7585;
+      transition: all 0.25s ease;
+    }
+
+    .mode-hidden .status-dot {
+      background: #6c7585;
+      box-shadow: none;
+    }
+
+    .mode-sparkle .status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .mode-hint .status-dot {
+      background: var(--cranberry);
+      box-shadow: 0 0 10px var(--cranberry);
+    }
+
+    .music-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6c7585;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn.music-on .music-dot {
+      background: var(--pine);
+      box-shadow: 0 0 10px var(--pine);
+    }
+
+    /* ================= FULL-PROP HITBOXES & 3-STATE CLUES ================= */
+    .prop-hitbox {
+      position: absolute;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.35s var(--ease-out-expo),
+                  box-shadow 0.35s var(--ease-out-expo),
+                  background 0.35s var(--ease-out-expo);
+    }
+
+    .prop-hitbox:hover,
+    .prop-hitbox:active,
+    .prop-hitbox.highlighted {
+      border-color: rgba(245, 195, 107, 0.78);
+      background: radial-gradient(circle, rgba(245, 195, 107, 0.16) 0%, rgba(245, 195, 107, 0.02) 70%);
+      box-shadow: 0 0 24px rgba(245, 195, 107, 0.4), inset 0 0 14px rgba(245, 195, 107, 0.22);
+    }
+
+    .fairy-spark {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8e7 15%, var(--gold) 65%, transparent 100%);
+      box-shadow: 0 0 10px 3px var(--gold-glow);
+      opacity: 0;
+      pointer-events: none;
+      position: relative;
+      transition: opacity 0.4s ease, transform 0.3s var(--ease-out-expo);
+    }
+
+    .fairy-spark::after {
+      content: "";
+      position: absolute;
+      inset: -9px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 195, 107, 0.85);
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    .mode-hidden .fairy-spark {
+      opacity: 0;
+    }
+
+    .mode-sparkle .fairy-spark {
+      animation: fairyGlint 7.2s infinite ease-in-out;
+    }
+
+    @keyframes fairyGlint {
+      0%, 68%, 100% {
+        opacity: 0.12;
+        transform: scale(0.85);
+      }
+      82% {
+        opacity: 0.92;
+        transform: scale(1.25);
+      }
+    }
+
+    .mode-hint .fairy-spark {
+      opacity: 0.95;
+      transform: scale(1.15);
+    }
+
+    .mode-hint .fairy-spark::after {
+      animation: hintPulse 2.4s infinite cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes hintPulse {
+      0% {
+        opacity: 0.85;
+        transform: scale(0.75);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.9);
+      }
+    }
+
+    .prop-hitbox:hover .fairy-spark,
+    .prop-hitbox.highlighted .fairy-spark {
+      opacity: 1 !important;
+      transform: scale(1.45) !important;
+      animation: none !important;
+    }
+
+    /* ================= CHRISTMAS GLASSMORPHISM SIDEBAR ================= */
+    .sidebar {
+      width: 375px;
+      min-width: 330px;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--pine-top) 0%, var(--velvet-bottom) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1.5px solid rgba(245, 195, 107, 0.38);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55), inset 1px 0 0 rgba(255, 240, 200, 0.15);
+      display: flex;
+      flex-direction: column;
+      padding: 0 18px 18px;
+      z-index: 20;
+    }
+
+    /* Ambient Drifting Snowfall Inside Sidebar */
+    .snow-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -16px;
+      color: rgba(255, 250, 240, 0.35);
+      font-size: 13px;
+      user-select: none;
+      animation: snowDrift linear infinite;
+    }
+
+    @keyframes snowDrift {
+      0% {
+        transform: translateY(-10px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.42;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(102vh) translateX(18px) rotate(180deg);
+        opacity: 0;
+      }
+    }
+
+    /* Twinkling Top Fairy-Light String */
+    .fairy-garland {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0 10px;
+      height: 22px;
+      border-top: 1.5px solid rgba(245, 195, 107, 0.32);
+      margin: 0 -18px 8px;
+    }
+
+    .garland-bulb {
+      width: 7px;
+      height: 10px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      margin-top: 2px;
+      position: relative;
+      animation: bulbTwinkle 3.2s infinite ease-in-out alternate;
+    }
+
+    .garland-bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 1.5px;
+      width: 4px;
+      height: 3px;
+      background: #9c7a3c;
+      border-radius: 1px;
+    }
+
+    .bulb-gold {
+      background: #ffe7a3;
+      box-shadow: 0 2px 10px 2px rgba(245, 195, 107, 0.85);
+    }
+
+    .bulb-red {
+      background: #ff7b89;
+      box-shadow: 0 2px 10px 2px rgba(217, 78, 92, 0.85);
+    }
+
+    @keyframes bulbTwinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Festive Ornamental Header */
+    .sidebar-header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2.2px;
+      color: #e8d5a7;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .sidebar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--gold);
+      text-shadow: 0 2px 12px rgba(245, 195, 107, 0.25);
+    }
+
+    .filigree-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px auto 7px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+
+    .filigree-line {
+      height: 1px;
+      flex: 1;
+      max-width: 85px;
+      background: linear-gradient(90deg, transparent, rgba(245, 195, 107, 0.65), transparent);
+    }
+
+    .sidebar-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Scrollable Drink List */
+    .drink-list {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .drink-list::-webkit-scrollbar {
+      width: 4px;
+    }
+    .drink-list::-webkit-scrollbar-thumb {
+      background: rgba(245, 195, 107, 0.28);
+      border-radius: 4px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(245, 195, 107, 0.14);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+      transition: all 0.25s var(--ease-out-expo);
+    }
+
+    .menu-item:hover,
+    .menu-item.active {
+      background: linear-gradient(90deg, rgba(201, 59, 75, 0.24) 0%, rgba(245, 195, 107, 0.16) 100%);
+      border-color: rgba(245, 195, 107, 0.72);
+      box-shadow: 0 4px 18px rgba(201, 59, 75, 0.25), inset 0 0 12px rgba(245, 195, 107, 0.15);
+      transform: translateX(-3px);
+    }
+
+    /* Gold-Capped Christmas Ornament Bauble Badge */
+    .ornament-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin-top: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff9eb;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 32% 28%, #e86875 0%, var(--cranberry) 48%, var(--cranberry-dark) 100%);
+      border: 1px solid rgba(245, 195, 107, 0.55);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      transition: transform 0.25s var(--ease-out-expo);
+    }
+
+    /* Alternating Champagne-Gold Ornament Baubles on Even Rows */
+    .menu-item:nth-child(even) .ornament-badge {
+      background: radial-gradient(circle at 32% 28%, #ffe7a8 0%, #d99b3c 55%, #8c5c19 100%);
+      color: #1c1306;
+    }
+
+    /* Metallic Gold Ornament Crown Cap + Ring */
+    .ornament-badge::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 4px;
+      background: linear-gradient(90deg, #b88328, #ffe59e, #b88328);
+      border-radius: 1.5px 1.5px 0 0;
+    }
+
+    .ornament-badge::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 4px;
+      border: 1px solid #f5c36b;
+      border-radius: 50%;
+    }
+
+    .menu-item:hover .ornament-badge,
+    .menu-item.active .ornament-badge {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .menu-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .menu-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fffcf5;
+    }
+
+    .menu-style {
+      font-size: 11.5px;
+      color: #e6d5b3;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .menu-movie {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= BACKDROP BLUR & MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-out-expo);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 840px;
+      background: linear-gradient(145deg, rgba(20, 34, 29, 0.9) 0%, rgba(32, 18, 22, 0.92) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1.5px solid rgba(245, 195, 107, 0.35);
+      border-radius: 26px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 200, 0.2);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      position: relative;
+      transform: scale(0.92) translateY(16px);
+      opacity: 0;
+      transition: transform 0.45s var(--ease-out-expo), opacity 0.35s var(--ease-out-expo);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(245, 195, 107, 0.35);
+      color: var(--text-main);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--cranberry);
+      border-color: var(--cranberry);
+      transform: rotate(90deg);
+    }
+
+    .modal-image-pane {
+      position: relative;
+      background: linear-gradient(145deg, #231918 0%, #11161f 100%);
+      min-height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .modal-image-pane img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .image-fallback {
+      padding: 24px;
+      text-align: center;
+      color: var(--gold);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .image-fallback span {
+      font-size: 48px;
+    }
+
+    .modal-content {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-right: 36px;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-movie {
+      background: rgba(245, 195, 107, 0.16);
+      border: 1px solid rgba(245, 195, 107, 0.45);
+      color: var(--gold);
+    }
+
+    .badge-style {
+      background: rgba(72, 168, 120, 0.18);
+      border: 1px solid rgba(72, 168, 120, 0.45);
+      color: #8ee3b7;
+    }
+
+    .audio-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .audio-btn:hover,
+    .audio-btn.playing {
+      background: rgba(245, 195, 107, 0.24);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 29px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fffaf0;
+    }
+
+    .recipe-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 195, 107, 0.2);
+      border-left: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+
+    .recipe-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .recipe-text {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #ffffff;
+    }
+
+    .twist-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(217, 78, 92, 0.25);
+      border: 1px solid rgba(217, 78, 92, 0.6);
+      color: #ffb8bf;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .story-section {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .story-section strong {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: 44%;
+        border-left: none;
+        border-top: 1.5px solid rgba(245, 195, 107, 0.38);
+      }
+      .modal-card {
+        grid-template-columns: 1fr;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-image-pane {
+        min-height: 210px;
+        max-height: 230px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACKGROUND LOUNGE MUSIC (loops continuously) -->
+  <audio id="bgMusic" src="mp3/bg-music.MP3" loop preload="auto"></audio>
+  <!-- DEDICATED SOUND CLIP PLAYER -->
+  <audio id="clipAudio" preload="auto"></audio>
+
+  <!-- LEFT/CENTER INTERACTIVE SCENE (Defaults to 'mode-hidden' for I Spy play) -->
+  <main class="stage-wrapper" id="stageWrapper">
+    <div class="scene-container mode-hidden" id="sceneContainer">
+      <img src="img/living-room.jpg" alt="Holiday Movie Living Room Scene" class="scene-bg" />
+
+      <div class="top-controls">
+        <button class="pill-btn" id="toggleHotspotsBtn" title="Cycle clue visibility: Hidden, Subtle Sparkle, or Hint Mode">
+          <span class="status-dot"></span>
+          <span id="toggleLabel">Clues: Hidden (I Spy)</span>
+        </button>
+
+        <button class="pill-btn" id="toggleMusicBtn" title="Play or pause background holiday lounge music">
+          <span class="music-dot"></span>
+          <span id="musicLabel">Lounge Music: OFF</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT CHRISTMAS GLASSMORPHISM DRINK MENU -->
+  <aside class="sidebar">
+    <!-- Subtle Drifting Snowfall Layer -->
+    <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+    <!-- Twinkling Fairy-Light String -->
+    <div class="fairy-garland" id="fairyGarland" aria-hidden="true"></div>
+
+    <div class="sidebar-header">
+      <div class="sidebar-eyebrow">❄ Holiday Lounge ❄</div>
+      <h1 class="sidebar-title">Movie &amp; Music Sips</h1>
+      <div class="filigree-divider" aria-hidden="true">
+        <span class="filigree-line"></span>
+        <span>🎄✦🎄</span>
+        <span class="filigree-line"></span>
+      </div>
+      <p class="sidebar-sub">Tap a drink or discover its hidden prop in the room</p>
+    </div>
+
+    <div class="drink-list" id="drinkList"></div>
+  </aside>
+
+  <!-- GLASSMORPHISM MODAL POP-UP -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard">
+      <button class="modal-close" id="modalClose" aria-label="Close drink card">&times;</button>
+
+      <div class="modal-image-pane">
+        <img id="modalImg" src="" alt="" />
+        <div class="image-fallback" id="imageFallback">
+          <span>🍸</span>
+          <div id="fallbackName" style="font-weight:600;"></div>
+          <small style="color:#b8bec9;">Add image file to folder</small>
+        </div>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-badges">
+          <span class="badge badge-movie" id="modalMovie"></span>
+          <span class="badge badge-style" id="modalStyle"></span>
+          <button class="audio-btn" id="replayClipBtn" title="Play sound clip">
+            <span id="audioBtnIcon">🔊</span>
+            <span id="audioBtnText">Play Quote</span>
+          </button>
+        </div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+
+        <div class="recipe-box">
+          <div class="recipe-label">Measurements</div>
+          <div class="recipe-text" id="modalMeasurements"></div>
+          <div id="modalTwistWrapper"></div>
+        </div>
+
+        <p class="story-section">
+          <strong>The Story:</strong> <span id="modalStory"></span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Each drink supports 1 or multiple hitboxes via the 'boxes' array
+    const drinks = [
+      {
+        id: 1,
+        name: "The Moose Mug",
+        inspiration: "National Lampoon’s Christmas Vacation",
+        icon: "🦌",
+        style: "Rum & Bourbon",
+        measurements: "1 oz spiced rum, 1 oz bourbon, 4 oz chilled rich eggnog, and a pinch of freshly grated nutmeg.",
+        twist: "",
+        story: "Straight from the Griswold living room, this rich spiced pour honors Cousin Eddie standing in his bathrobe and black dickey asking Clark, “Can I refill your eggnog for you? Get you something to eat? Drive you out to the middle of nowhere and leave you for dead?”",
+        image: "img/drink-1.jpg",
+        audio: "mp3/clip-1.mp3",
+        boxes: [
+          { top: 81.5, left: 11.7, width: 9.6, height: 12.2 }
+        ]
+      },
+      {
+        id: 2,
+        name: "World’s Best Cup of Coffee",
+        inspiration: "Elf",
+        icon: "☕",
+        style: "Cocktail + Syrup Side",
+        measurements: "1.5 oz Irish whiskey, 0.5 oz Kahlúa, 0.25 oz dark crème de cacao, 4 oz hot brewed coffee, whipped cream, and a mini candy cane or marshmallow garnish.",
+        twist: "Buddy Special: 0.5 oz pure maple syrup in a shot glass on the side.",
+        story: "Inspired by Buddy bursting through the revolving door in New York City to congratulate a tiny diner on “World's Best Cup of Coffee!”—complete with an optional maple syrup shooter on the side for anyone sticking to the four main food groups.",
+        image: "img/drink-2.jpg",
+        audio: "mp3/clip-2.mp3",
+        boxes: [
+          { top: 77.7, left: 51.3, width: 20.5, height: 18.8 }
+        ]
+      },
+      {
+        id: 3,
+        name: "Yippee-Ki-Yay Old Fashioned",
+        inspiration: "Die Hard",
+        icon: "🥃",
+        style: "Bourbon Classic",
+        measurements: "2 oz bourbon, 0.25 oz rich demerara or simple syrup, 2 dashes Angostura bitters, 1 dash orange bitters, expressed orange peel, and a dark cocktail cherry.",
+        twist: "",
+        story: "Yes, Die Hard is a Christmas movie—and John McClane earned a stiff drink after crawling barefoot through Nakatomi Plaza air vents to save the holiday party. Clean, bold, and no-nonsense.",
+        image: "img/drink-3.jpg",
+        audio: "mp3/clip-3.mp3",
+        boxes: [
+          { top: 76.2, left: 45.2, width: 5.5, height: 14.3 }
+        ]
+      },
+      {
+        id: 4,
+        name: "Keep the Change, Ya Filthy Animal",
+        inspiration: "Home Alone",
+        icon: "🥂",
+        style: "Vodka & Prosecco",
+        measurements: "1.5 oz vodka, 1.5 oz unsweetened cranberry-pomegranate juice, 0.5 oz fresh lime juice, 2.5 oz chilled prosecco, a fresh rosemary sprig, and sugared cranberries.",
+        twist: "",
+        story: "A nod to Kevin McCallister using the old gangster movie Angels with Filthy Souls to scare off the pizza delivery guy—bright red, bubbly, and festive enough to enjoy while defending the house with paint cans and micro machines.",
+        image: "img/drink-4.jpg",
+        audio: "mp3/clip-4.mp3",
+        boxes: [
+          { top: 45.0, left: 81.1, width: 17.5, height: 45.8 }, // Staircase paint cans & Micro Machines
+          { top: 70.0, left: 7.7, width: 17.5, height: 11.5 }   // Little Nero's pizza boxes on ottoman
+        ]
+      },
+      {
+        id: 5,
+        name: "The Polar Express Hot Cocoa (Mocktail)",
+        inspiration: "The Polar Express",
+        icon: "🚂",
+        style: "Coach",
+        measurements: "6 oz rich dark hot chocolate, peppermint whipped cream, and crushed candy cane.",
+        twist: "",
+        story: "“Here we only got one rule: never, ever let it cool!” Whether your ticket is punched for Coach or First Class, this steaming peppermint cocoa brings the dancing waiters of the Polar Express dining car straight to your mug.",
+        image: "img/drink-hotcocoa.jpg",
+        audio: "mp3/clip-hotcocoa.mp3",
+        boxes: [
+          { top: 73.2, left: 27.6, width: 16.5, height: 11.7 }
+        ]
+      },
+      {
+        id: 6,
+        name: "You’ll Shoot Your Eye Out - Locked & Loaded",
+        inspiration: "A Christmas Story",
+        icon: "🍎",
+        style: "Loaded",
+        measurements: "3 oz spiced apple cider, 2 oz ginger beer, and 0.5 oz fresh lemon juice—served warm or over ice with a cinnamon stick.",
+        twist: "Loaded: Float 1.5 oz bourbon or spiced rum on top.",
+        story: "Every grown-up warns Ralphie that a Red Ryder BB gun will end in disaster, and this crisp apple-ginger sipper carries the same disclaimer—just keep your face away from the cinnamon stick recoil!",
+        image: "img/drink-6.jpg",
+        audio: "mp3/clip-shoot.mp3",
+        boxes: [
+          { top: 44.3, left: 71.1, width: 4.3, height: 37.5 }
+        ]
+      },
+      {
+        id: 7,
+        name: "It Must Be Italian “Fra-Gee-Lay”",
+        inspiration: "A Christmas Story",
+        icon: "🍋",
+        style: "Tequila & Limoncello",
+        measurements: "1.5 oz reposado tequila (or bourbon), 0.75 oz limoncello, 0.75 oz fresh lemon juice, and 2–3 dashes orange bitters.",
+        twist: "",
+        story: "Inspired by the Old Man's “Major Award” arriving in a wooden crate stamped FRA-GEE-LAY, this bright Italian limoncello and tequila blend glows just like the iconic leg lamp in the front window—handle the glass with extreme care.",
+        image: "img/drink-7.jpg",
+        audio: "mp3/clip-7.mp3",
+        boxes: [
+          { top: 34.4, left: 5.0, width: 9.7, height: 25.8 },  // Leg lamp in window
+          { top: 52.0, left: 15.0, width: 8.8, height: 18.8 }  // Wooden FRAGILE crate
+        ]
+      },
+      {
+        id: 8,
+        name: "Pine Ridge Spritz",
+        inspiration: "Christmas Tree Farm (Taylor Swift)",
+        icon: "🌲",
+        style: "Tequila & Prosecco",
+        measurements: "1.5 oz blanco tequila, 0.75 oz fresh lime juice, 0.25 oz rosemary simple syrup, and 3–4 oz dry prosecco, garnished with a fresh rosemary sprig.",
+        twist: "",
+        story: "Named after Pine Ridge Farm, the 11-acre Pennsylvania Christmas tree farm where Taylor Swift grew up, this crisp tequila-and-prosecco spritz captures the scent of fresh-cut evergreens and holiday lights—minus the childhood chore of picking praying mantis pods off the branches.",
+        image: "img/drink-8.jpg",
+        audio: "mp3/clip-8.mp3",
+        boxes: [
+          { top: 43.3, left: 32.8, width: 4.3, height: 6.4 }
+        ]
+      },
+      {
+        id: 9,
+        name: "The Sewer Gas Explosion",
+        inspiration: "National Lampoon’s Christmas Vacation",
+        icon: "🔥",
+        style: "Tequila, Mezcal & Ginger",
+        measurements: "1.5 oz blanco tequila, 0.5 oz smoky mezcal float, 0.75 oz fresh lime juice, and 3 oz spicy ginger beer over ice, garnished with a charred lime wheel and a spent, unlit wooden matchstick.",
+        twist: "",
+        story: "After Cousin Eddie drains his RV tank straight into the storm drain (“Merry Christmas, shitter was full!”), Uncle Lewis flicks one stray match into the grate—launching the Griswolds' giant lawn Santa into orbit with the exact same smoky, fizzy ginger kick.",
+        image: "img/drink-9.jpg",
+        audio: "mp3/clip-9.mp3",
+        boxes: [
+          { top: 32.5, left: 15.1, width: 12.6, height: 19.3 }
+        ]
+      },
+      {
+        id: 10,
+        name: "The Family Truckster",
+        inspiration: "National Lampoon’s Christmas Vacation",
+        icon: "🚙",
+        style: "Spiced Pine & Bourbon",
+        measurements: "1.5 oz bourbon, 0.5 oz pine or rosemary simple syrup, 0.75 oz fresh lemon juice, and 2 oz ginger ale over ice, garnished with a fresh pine or rosemary sprig.",
+        twist: "Sap-Free Pour: Rim the glass with demerara sugar instead of tree sap.",
+        story: "Inspired by Clark Griswold dragging the entire family into the snowy woods—forgetting the saw—and lashing a root-ball-sized Douglas fir onto the roof of the station wagon.",
+        image: "img/drink-10.jpg",
+        audio: "mp3/clip-10.mp3",
+        boxes: [
+          { top: 37.2, left: 44.3, width: 9.8, height: 9.3 }
+        ]
+      },
+      {
+        id: 11,
+        name: "You’ll Shoot Your Eye Out (Mocktail)",
+        inspiration: "A Christmas Story",
+        icon: "🍎",
+        style: "Unloaded",
+        measurements: "3 oz spiced apple cider, 2 oz ginger beer, and 0.5 oz fresh lemon juice—served warm or over ice with a cinnamon stick.",
+        twist: "",
+        story: "Every grown-up warns Ralphie that a Red Ryder BB gun will end in disaster, and this crisp apple-ginger sipper carries the same disclaimer—just keep your face away from the cinnamon stick recoil!",
+        image: "img/drink-hotcider.jpg",
+        audio: "mp3/clip-rifle.mp3",
+        boxes: [
+          { top: 47.5, left: 45.3, width: 8.2, height: 14.5 }
+        ]
+      },
+      {
+        id: 12,
+        name: "The Polar Express Hot Cocoa (First-Class) ",
+        inspiration: "The Polar Express",
+        icon: "🚂",
+        style: "First-Class",
+        measurements: "6 oz rich dark hot chocolate, peppermint whipped cream, and crushed candy cane.",
+        twist: "First-Class Adult Ticket: Add 1.5 oz Baileys Irish Cream.",
+        story: "“Here we only got one rule: never, ever let it cool!” Whether your ticket is punched for Coach or First Class, this steaming peppermint cocoa brings the dancing waiters of the Polar Express dining car straight to your mug.",
+        image: "img/drink-5.jpg",
+        audio: "mp3/clip-ticket.mp3",
+        boxes: [
+          { top: 38.3, left: 55.3, width: 5.8, height: 19.6 }
+        ]
+      }
+    ];
+
+    const sceneContainer = document.getElementById('sceneContainer');
+    const drinkList = document.getElementById('drinkList');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalClose = document.getElementById('modalClose');
+    const toggleHotspotsBtn = document.getElementById('toggleHotspotsBtn');
+    const toggleLabel = document.getElementById('toggleLabel');
+
+    // Generate Twinkling Fairy-Light Bulbs in Sidebar Header
+    const fairyGarland = document.getElementById('fairyGarland');
+    for (let i = 0; i < 14; i++) {
+      const bulb = document.createElement('span');
+      bulb.className = `garland-bulb ${i % 2 === 0 ? 'bulb-gold' : 'bulb-red'}`;
+      bulb.style.animationDelay = `${(i * 0.24).toFixed(2)}s`;
+      fairyGarland.appendChild(bulb);
+    }
+
+    // Generate Gentle Ambient Snowflakes in Sidebar
+    const snowLayer = document.getElementById('snowLayer');
+    for (let i = 0; i < 14; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'snowflake';
+      flake.textContent = i % 2 === 0 ? '❄' : '•';
+      flake.style.left = `${(i * 7.2 + 3) % 96}%`;
+      flake.style.fontSize = i % 2 === 0 ? `${10 + (i % 5)}px` : '12px';
+      flake.style.animationDuration = `${11 + (i % 7) * 2.2}s`;
+      flake.style.animationDelay = `${-(i * 1.4)}s`;
+      snowLayer.appendChild(flake);
+    }
+
+    // Audio Elements & Ducking Settings
+    const bgMusic = document.getElementById('bgMusic');
+    const clipAudio = document.getElementById('clipAudio');
+    const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+    const musicLabel = document.getElementById('musicLabel');
+    const replayClipBtn = document.getElementById('replayClipBtn');
+    const audioBtnIcon = document.getElementById('audioBtnIcon');
+    const audioBtnText = document.getElementById('audioBtnText');
+
+    const NORMAL_BG_VOLUME = 0.45;
+    const DUCKED_BG_VOLUME = 0.06;
+    let musicEnabled = false;
+    let fadeInterval = null;
+    let currentDrink = null;
+
+    bgMusic.volume = NORMAL_BG_VOLUME;
+
+    function fadeBgMusicTo(targetVolume, durationMs = 450) {
+      if (!musicEnabled || bgMusic.paused) return;
+      clearInterval(fadeInterval);
+
+      const startVolume = bgMusic.volume;
+      const diff = targetVolume - startVolume;
+      if (Math.abs(diff) < 0.01) {
+        bgMusic.volume = targetVolume;
+        return;
+      }
+
+      const steps = 18;
+      const stepTime = durationMs / steps;
+      let currentStep = 0;
+
+      fadeInterval = setInterval(() => {
+        currentStep++;
+        const progress = currentStep / steps;
+        bgMusic.volume = Math.max(0, Math.min(1, startVolume + diff * progress));
+        if (currentStep >= steps) {
+          bgMusic.volume = targetVolume;
+          clearInterval(fadeInterval);
+        }
+      }, stepTime);
+    }
+
+    toggleMusicBtn.addEventListener('click', () => {
+      if (!musicEnabled) {
+        bgMusic.volume = NORMAL_BG_VOLUME;
+        bgMusic.play().then(() => {
+          musicEnabled = true;
+          toggleMusicBtn.classList.add('music-on');
+          musicLabel.textContent = 'Lounge Music: ON';
+        }).catch(() => {
+          musicLabel.textContent = 'Add bg-music.mp3';
+        });
+      } else {
+        musicEnabled = false;
+        bgMusic.pause();
+        toggleMusicBtn.classList.remove('music-on');
+        musicLabel.textContent = 'Lounge Music: OFF';
+      }
+    });
+
+    function playDrinkClip(audioSrc) {
+      stopDrinkClip(false);
+      if (!audioSrc) return;
+
+      clipAudio.src = audioSrc;
+      clipAudio.currentTime = 0;
+      clipAudio.volume = 1.0;
+
+      clipAudio.play().then(() => {
+        fadeBgMusicTo(DUCKED_BG_VOLUME, 350);
+        replayClipBtn.classList.add('playing');
+        audioBtnIcon.textContent = '⏸';
+        audioBtnText.textContent = 'Playing Quote...';
+      }).catch(() => {
+        replayClipBtn.classList.remove('playing');
+        audioBtnIcon.textContent = '🔊';
+        audioBtnText.textContent = 'Play Quote';
+      });
+    }
+
+    function stopDrinkClip(restoreMusic = true) {
+      clipAudio.pause();
+      clipAudio.currentTime = 0;
+      replayClipBtn.classList.remove('playing');
+      audioBtnIcon.textContent = '🔊';
+      audioBtnText.textContent = 'Play Quote';
+      if (restoreMusic) {
+        fadeBgMusicTo(NORMAL_BG_VOLUME, 600);
+      }
+    }
+
+    clipAudio.addEventListener('ended', () => {
+      replayClipBtn.classList.remove('playing');
+      audioBtnIcon.textContent = '🔊';
+      audioBtnText.textContent = 'Replay Quote';
+      fadeBgMusicTo(NORMAL_BG_VOLUME, 700);
+    });
+
+    replayClipBtn.addEventListener('click', () => {
+      if (!clipAudio.paused) {
+        stopDrinkClip(true);
+      } else if (currentDrink) {
+        playDrinkClip(currentDrink.audio);
+      }
+    });
+
+    // Render Full-Prop Invisible Hitboxes (Supporting Multiple Props per Drink) & Menu Items
+    let hitboxCount = 0;
+    drinks.forEach((drink) => {
+      const propBoxes = drink.boxes || (drink.box ? [drink.box] : []);
+
+      propBoxes.forEach((boxCoords) => {
+        const hitbox = document.createElement('button');
+        hitbox.className = 'prop-hitbox';
+        hitbox.dataset.id = drink.id;
+        hitbox.style.top = `${boxCoords.top}%`;
+        hitbox.style.left = `${boxCoords.left}%`;
+        hitbox.style.width = `${boxCoords.width}%`;
+        hitbox.style.height = `${boxCoords.height}%`;
+        hitbox.setAttribute('aria-label', `Discover ${drink.name}`);
+
+        const delay = (hitboxCount * 0.55).toFixed(2);
+        hitboxCount++;
+        hitbox.innerHTML = `<span class="fairy-spark" style="animation-delay: ${delay}s;"></span>`;
+
+        hitbox.addEventListener('click', () => openDrinkModal(drink));
+        hitbox.addEventListener('mouseenter', () => highlightPair(drink.id, true));
+        hitbox.addEventListener('mouseleave', () => highlightPair(drink.id, false));
+        sceneContainer.appendChild(hitbox);
+      });
+
+      // Gold-capped ornament number badge on right-hand menu
+      const item = document.createElement('button');
+      item.className = 'menu-item';
+      item.dataset.id = drink.id;
+      item.innerHTML = `
+        <div class="ornament-badge">${drink.id}</div>
+        <div class="menu-info">
+          <div class="menu-name">${drink.name}</div>
+          <div class="menu-style">${drink.icon} ${drink.style}</div>
+          <div class="menu-movie">${drink.inspiration}</div>
+        </div>
+      `;
+      item.addEventListener('click', () => openDrinkModal(drink));
+      item.addEventListener('mouseenter', () => highlightPair(drink.id, true));
+      item.addEventListener('mouseleave', () => highlightPair(drink.id, false));
+      drinkList.appendChild(item);
+    });
+
+    // Highlights all hitboxes associated with a drink ID simultaneously
+    function highlightPair(id, isHighlighted) {
+      const hitboxes = document.querySelectorAll(`.prop-hitbox[data-id="${id}"]`);
+      const menu = document.querySelector(`.menu-item[data-id="${id}"]`);
+      hitboxes.forEach((hb) => hb.classList.toggle('highlighted', isHighlighted));
+      if (menu) menu.classList.toggle('active', isHighlighted);
+    }
+
+    function openDrinkModal(drink) {
+      currentDrink = drink;
+      document.getElementById('modalTitle').textContent = drink.name;
+      document.getElementById('modalMovie').textContent = drink.inspiration;
+      document.getElementById('modalStyle').textContent = `${drink.icon} ${drink.style}`;
+      document.getElementById('modalMeasurements').textContent = drink.measurements;
+      document.getElementById('modalStory').textContent = drink.story;
+
+      const twistWrapper = document.getElementById('modalTwistWrapper');
+      twistWrapper.innerHTML = drink.twist
+        ? `<div class="twist-pill">✨ ${drink.twist}</div>`
+        : '';
+
+      const img = document.getElementById('modalImg');
+      const fallback = document.getElementById('imageFallback');
+      document.getElementById('fallbackName').textContent = drink.image;
+
+      img.style.display = 'block';
+      fallback.style.display = 'none';
+      img.src = drink.image;
+      img.alt = drink.name;
+      img.onerror = () => {
+        img.style.display = 'none';
+        fallback.style.display = 'flex';
+      };
+
+      modalBackdrop.classList.add('open');
+      playDrinkClip(drink.audio);
+    }
+
+    function closeDrinkModal() {
+      modalBackdrop.classList.remove('open');
+      stopDrinkClip(true);
+    }
+
+    modalClose.addEventListener('click', closeDrinkModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeDrinkModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrinkModal();
+    });
+
+    // Three-State Clue Toggle: Hidden (Default) -> Subtle Sparkle -> Hint Mode
+    const clueModes = [
+      { className: 'mode-hidden', label: 'Clues: Hidden (I Spy)' },
+      { className: 'mode-sparkle', label: 'Clues: Subtle Sparkle' },
+      { className: 'mode-hint', label: 'Clues: Hint Mode' }
+    ];
+    let currentModeIndex = 0;
+
+    toggleHotspotsBtn.addEventListener('click', () => {
+      sceneContainer.classList.remove(clueModes[currentModeIndex].className);
+      currentModeIndex = (currentModeIndex + 1) % clueModes.length;
+      sceneContainer.classList.add(clueModes[currentModeIndex].className);
+      toggleLabel.textContent = clueModes[currentModeIndex].label;
+    });
+  </script>
+</body>
+</html>
