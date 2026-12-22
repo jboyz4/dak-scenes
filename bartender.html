@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Holiday Lounge Bartender Cheat Sheet</title>
+<style>
+  :root {
+    --bg: #0c1713;
+    --card: #14261f;
+    --card-border: #254438;
+    --gold: #f5c451;
+    --red: #d94141;
+    --text: #f4f7f5;
+    --muted: #a3b8ae;
+    --chip-bg: #1c352b;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(12, 23, 19, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 12px 14px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+  }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .seg-group {
+    display: inline-flex;
+    background: var(--chip-bg);
+    border-radius: 10px;
+    padding: 3px;
+    border: 1px solid var(--card-border);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--gold);
+    color: #111;
+  }
+  .seg-btn.active.mocktail-mode {
+    background: #48bb78;
+    color: #0b1912;
+  }
+  .search-wrap {
+    margin-top: 10px;
+  }
+  #searchInput {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  #searchInput::placeholder {
+    color: var(--muted);
+  }
+  .jump-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 14px 4px;
+    scrollbar-width: none;
+  }
+  .jump-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .jump-pill {
+    flex: 0 0 auto;
+    background: var(--chip-bg);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  main {
+    padding: 10px 14px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .drink-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    scroll-margin-top: 135px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .drink-num {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .drink-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--gold);
+    line-height: 1.2;
+  }
+  .drink-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .glass-badge {
+    background: var(--chip-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    font-size: 0.78rem;
+    padding: 4px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .ing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ing-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(12, 23, 19, 0.55);
+    border: 1px solid rgba(37, 68, 56, 0.7);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 1.02rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ing-item.checked {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--gold);
+    flex: 0 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #111;
+  }
+  .ing-item.checked .check-box {
+    background: var(--gold);
+  }
+  .amt {
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 58px;
+  }
+  .mocktail-active .amt {
+    color: #68d391;
+  }
+  .prep-box {
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--card-border);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .prep-box strong {
+    color: var(--text);
+  }
+  .garnish-line {
+    margin-top: 5px;
+    color: #e2ece7;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>Holiday Bartender Sheet</h1>
+    <button class="reset-btn" onclick="resetChecks()">Clear Checks</button>
+  </div>
+  <div class="controls">
+    <div class="seg-group" id="modeGroup">
+      <button class="seg-btn active" data-mode="cocktail" onclick="setMode('cocktail')">Cocktail</button>
+      <button class="seg-btn" data-mode="mocktail" onclick="setMode('mocktail')">Mocktail</button>
+    </div>
+    <div class="seg-group" id="batchGroup">
+      <button class="seg-btn active" data-mult="1" onclick="setMult(1)">1x</button>
+      <button class="seg-btn" data-mult="2" onclick="setMult(2)">2x</button>
+      <button class="seg-btn" data-mult="4" onclick="setMult(4)">4x</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input type="search" id="searchInput" placeholder="Filter by drink, movie, or ingredient..." oninput="render()">
+  </div>
+</header>
+
+<nav class="jump-bar" id="jumpBar"></nav>
+<main id="drinkContainer"></main>
+
+<script>
+const DRINKS = [
+  {
+    id: 1,
+    name: "The Moose Mug",
+    movie: "National Lampoon’s Christmas Vacation",
+    glass: "Moose Mug",
+    cocktail: [
+      { amt: 1, unit: "oz", name: "Spiced rum" },
+      { amt: 1, unit: "oz", name: "Bourbon" },
+      { amt: 4, unit: "oz", name: "Chilled rich eggnog" }
+    ],
+    mocktail: [
+      { amt: 5, unit: "oz", name: "Chilled zero-proof eggnog" },
+      { amt: 0.25, unit: "tsp", name: "Pure vanilla extract" }
+    ],
+    method: "Stir gently over ice or serve chilled straight in a moose mug.",
+    garnish: "Pinch of freshly grated nutmeg."
+  },
+  {
+    id: 2,
+    name: "World’s Best Cup of Coffee",
+    movie: "Elf",
+    glass: "Irish Coffee Mug",
+    cocktail: [
+      { amt: 1.5, unit: "oz", name: "Irish whiskey" },
+      { amt: 0.5, unit: "oz", name: "Kahlúa" },
+      { amt: 0.25, unit: "oz", name: "Dark crème de cacao" },
+      { amt: 4, unit: "oz", name: "Hot brewed coffee" }
+    ],
+    mocktail: [
+      { amt: 5, unit: "oz", name: "Hot brewed coffee (or decaf)" },
+      { amt: 0.5, unit: "oz", name: "Chocolate syrup or hot cocoa mix" },
+      { amt: 0.25, unit: "oz", name: "Pure maple syrup" }
+    ],
+    method: "Build hot in a warmed glass mug and top with whipped cream.",
+    garnish: "Whipped cream & mini candy cane or marshmallow (+ 0.5 oz pure maple syrup shot on the side for Buddy Special)."
+  },
+  {
+    id: 3,
+    name: "Yippee-Ki-Yay Old Fashioned",
+    movie: "Die Hard",
+    glass: "Rocks Glass",
+    cocktail: [
+      { amt: 2, unit: "oz", name: "Bourbon" },
+      { amt: 0.25, unit: "oz", name: "Rich demerara or simple syrup" },
+      { amt: 2, unit: "dashes", name: "Angostura bitters" },
+      { amt: 1, unit: "dash", name: "Orange bitters" }
+    ],
+    mocktail: [
+      { amt: 2, unit: "oz", name: "Zero-proof bourbon or chilled black tea" },
+      { amt: 0.25, unit: "oz", name: "Rich demerara or maple syrup" },
+      { amt: 2, unit: "dashes", name: "Aromatic & orange bitters (or orange zest)" }
+    ],
+    method: "Stir with large ice for 20 seconds, then strain over a big ice cube.",
+    garnish: "Expressed orange peel & dark cocktail cherry."
+  },
+  {
+    id: 4,
+    name: "Keep the Change, Ya Filthy Animal",
+    movie: "Home Alone",
+    glass: "Flute / Wine Glass",
+    cocktail: [
+      { amt: 1.5, unit: "oz", name: "Vodka" },
+      { amt: 1.5, unit: "oz", name: "Unsweetened cranberry-pomegranate juice" },
+      { amt: 0.5, unit: "oz", name: "Fresh lime juice" },
+      { amt: 2.5, unit: "oz", name: "Chilled prosecco (top)" }
+    ],
+    mocktail: [
+      { amt: 2, unit: "oz", name: "Unsweetened cranberry-pomegranate juice" },
+      { amt: 0.5, unit: "oz", name: "Fresh lime juice" },
+      { amt: 3, unit: "oz", name: "Zero-proof prosecco or club soda (top)" }
+    ],
+    method: "Shake base juices (and vodka) with ice, strain, and top with chilled bubbles.",
+    garnish: "Fresh rosemary sprig & sugared cranberries."
+  },
+  {
+    id: 5,
+    name: "The Polar Express Hot Cocoa (Mocktail)",
+    movie: "The Polar Express",
+    glass: "Ceramic Mug",
+    cocktail: [
+      { amt: 6, unit: "oz", name: "Rich dark hot chocolate" },
+      { amt: 1.5, unit: "oz", name: "Baileys Irish Cream (First-Class upgrade)" }
+    ],
+    mocktail: [
+      { amt: 6, unit: "oz", name: "Rich dark hot chocolate (Coach)" }
+    ],
+    method: "Pour steaming dark hot chocolate into mug (Coach non-alcoholic default).",
+    garnish: "Peppermint whipped cream & crushed candy cane."
+  },
+  {
+    id: 6,
+    name: "You’ll Shoot Your Eye Out - Locked & Loaded",
+    movie: "A Christmas Story",
+    glass: "Rocks Glass / Mug",
+    cocktail: [
+      { amt: 3, unit: "oz", name: "Spiced apple cider" },
+      { amt: 2, unit: "oz", name: "Ginger beer" },
+      { amt: 0.5, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 1.5, unit: "oz", name: "Bourbon or spiced rum (float on top)" }
+    ],
+    mocktail: [
+      { amt: 3, unit: "oz", name: "Spiced apple cider" },
+      { amt: 2, unit: "oz", name: "Ginger beer" },
+      { amt: 0.5, unit: "oz", name: "Fresh lemon juice" }
+    ],
+    method: "Serve warm or over ice, then float bourbon or spiced rum on top.",
+    garnish: "Cinnamon stick."
+  },
+  {
+    id: 7,
+    name: "It Must Be Italian “Fra-Gee-Lay”",
+    movie: "A Christmas Story",
+    glass: "Coupe / Rocks Glass",
+    cocktail: [
+      { amt: 1.5, unit: "oz", name: "Reposado tequila (or bourbon)" },
+      { amt: 0.75, unit: "oz", name: "Limoncello" },
+      { amt: 0.75, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 3, unit: "dashes", name: "Orange bitters" }
+    ],
+    mocktail: [
+      { amt: 1.5, unit: "oz", name: "Zero-proof tequila" },
+      { amt: 0.75, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 0.5, unit: "oz", name: "Lemon-honey simple syrup" },
+      { amt: 2, unit: "oz", name: "Club soda (top)" }
+    ],
+    method: "Shake vigorously with ice and strain into a chilled coupe (or over fresh ice).",
+    garnish: "Expressed lemon or orange peel twist."
+  },
+  {
+    id: 8,
+    name: "Pine Ridge Spritz",
+    movie: "Christmas Tree Farm (Taylor Swift)",
+    glass: "Champagne Flute",
+    cocktail: [
+      { amt: 1.5, unit: "oz", name: "Blanco tequila" },
+      { amt: 0.75, unit: "oz", name: "Fresh lime juice" },
+      { amt: 0.25, unit: "oz", name: "Rosemary simple syrup" },
+      { amt: 3.5, unit: "oz", name: "Dry prosecco (top)" }
+    ],
+    mocktail: [
+      { amt: 0.75, unit: "oz", name: "Fresh lime juice" },
+      { amt: 0.5, unit: "oz", name: "Rosemary simple syrup" },
+      { amt: 4, unit: "oz", name: "Zero-proof prosecco or club soda (top)" }
+    ],
+    method: "Shake tequila, lime, and rosemary syrup with ice; strain into flute and top with prosecco.",
+    garnish: "Fresh rosemary sprig."
+  },
+  {
+    id: 9,
+    name: "The Sewer Gas Explosion",
+    movie: "National Lampoon’s Christmas Vacation",
+    glass: "Highball Glass",
+    cocktail: [
+      { amt: 1.5, unit: "oz", name: "Blanco tequila" },
+      { amt: 0.75, unit: "oz", name: "Fresh lime juice" },
+      { amt: 3, unit: "oz", name: "Spicy ginger beer (top)" },
+      { amt: 0.5, unit: "oz", name: "Smoky mezcal (float)" }
+    ],
+    mocktail: [
+      { amt: 2, unit: "oz", name: "Zero-proof tequila" },
+      { amt: 0.75, unit: "oz", name: "Fresh lime juice" },
+      { amt: 3, unit: "oz", name: "Spicy ginger beer (top)" },
+      { amt: 1, unit: "pinch", name: "Smoked sea salt" }
+    ],
+    method: "Build over ice with tequila, lime, and ginger beer, then float smoky mezcal on top.",
+    garnish: "Charred lime wheel & a spent, unlit wooden matchstick."
+  },
+  {
+    id: 10,
+    name: "The Family Truckster",
+    movie: "National Lampoon’s Christmas Vacation",
+    glass: "Rocks Glass",
+    cocktail: [
+      { amt: 1.5, unit: "oz", name: "Bourbon" },
+      { amt: 0.5, unit: "oz", name: "Pine or rosemary simple syrup" },
+      { amt: 0.75, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 2, unit: "oz", name: "Ginger ale (top)" }
+    ],
+    mocktail: [
+      { amt: 0.5, unit: "oz", name: "Pine or rosemary simple syrup" },
+      { amt: 0.75, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 4, unit: "oz", name: "Ginger ale (top)" }
+    ],
+    method: "Build over ice and top with ginger ale (Sap-Free Pour: rim glass with demerara sugar).",
+    garnish: "Fresh pine or rosemary sprig (& optional demerara sugar rim)."
+  },
+  {
+    id: 11,
+    name: "You’ll Shoot Your Eye Out (Mocktail)",
+    movie: "A Christmas Story",
+    glass: "Rocks Glass / Mug",
+    cocktail: [
+      { amt: 3, unit: "oz", name: "Spiced apple cider" },
+      { amt: 2, unit: "oz", name: "Ginger beer" },
+      { amt: 0.5, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 1.5, unit: "oz", name: "Bourbon or spiced rum (Loaded upgrade)" }
+    ],
+    mocktail: [
+      { amt: 3, unit: "oz", name: "Spiced apple cider" },
+      { amt: 2, unit: "oz", name: "Ginger beer" },
+      { amt: 0.5, unit: "oz", name: "Fresh lemon juice" }
+    ],
+    method: "Serve warm or over ice without alcohol (Unloaded version).",
+    garnish: "Cinnamon stick."
+  },
+  {
+    id: 12,
+    name: "The Polar Express Hot Cocoa (First-Class)",
+    movie: "The Polar Express",
+    glass: "Ceramic Mug",
+    cocktail: [
+      { amt: 6, unit: "oz", name: "Rich dark hot chocolate" },
+      { amt: 1.5, unit: "oz", name: "Baileys Irish Cream" }
+    ],
+    mocktail: [
+      { amt: 6, unit: "oz", name: "Rich dark hot chocolate" },
+      { amt: 0.5, unit: "oz", name: "Zero-proof Irish cream syrup" }
+    ],
+    method: "Pour steaming dark hot chocolate into mug and stir in Baileys Irish Cream.",
+    garnish: "Peppermint whipped cream & crushed candy cane."
+  },
+  {
+    id: 13,
+    name: "Paint Can to the Face",
+    movie: "Home Alone",
+    glass: "Pint / Hurricane Glass",
+    cocktail: [
+      { amt: 0.5, unit: "oz", name: "Vodka" },
+      { amt: 0.5, unit: "oz", name: "Blanco tequila" },
+      { amt: 0.5, unit: "oz", name: "White rum" },
+      { amt: 0.5, unit: "oz", name: "Gin" },
+      { amt: 0.5, unit: "oz", name: "Triple sec" },
+      { amt: 0.75, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 0.25, unit: "oz", name: "Simple syrup" },
+      { amt: 2.5, unit: "oz", name: "Dark cherry soda (top)" }
+    ],
+    mocktail: [
+      { amt: 1.5, unit: "oz", name: "Chilled black tea" },
+      { amt: 0.75, unit: "oz", name: "Fresh lemon juice" },
+      { amt: 0.25, unit: "oz", name: "Simple syrup" },
+      { amt: 3, unit: "oz", name: "Dark cherry soda (top)" }
+    ],
+    method: "Shake spirits, lemon juice, and simple syrup with ice; strain over fresh ice and top with dark cherry soda.",
+    garnish: "Wet Bandit Garnish: Fresh lemon wheel & three dark cocktail cherries on a pick."
+  }
+];
+
+let currentMode = "cocktail";
+let currentMult = 1;
+let checkedItems = new Set();
+
+function formatAmt(val, unit) {
+  const scaled = val * currentMult;
+  const clean = Number.isInteger(scaled) ? scaled : parseFloat(scaled.toFixed(2));
+  let u = unit;
+  if (unit === "dash" && clean !== 1) u = "dashes";
+  if (unit === "dashes" && clean === 1) u = "dash";
+  if (unit === "pinch" && clean !== 1) u = "pinches";
+  return `${clean} ${u}`;
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+    btn.classList.remove("active", "mocktail-mode");
+    if (btn.dataset.mode === mode) {
+      btn.classList.add("active");
+      if (mode === "mocktail") btn.classList.add("mocktail-mode");
+    }
+  });
+  document.body.classList.toggle("mocktail-active", mode === "mocktail");
+  render();
+}
+
+function setMult(mult) {
+  currentMult = mult;
+  document.querySelectorAll("#batchGroup .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.mult) === mult);
+  });
+  render();
+}
+
+function toggleCheck(key) {
+  if (checkedItems.has(key)) {
+    checkedItems.delete(key);
+  } else {
+    checkedItems.add(key);
+  }
+  render();
+}
+
+function resetChecks() {
+  checkedItems.clear();
+  render();
+}
+
+function render() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const container = document.getElementById("drinkContainer");
+  const jumpBar = document.getElementById("jumpBar");
+
+  const filtered = DRINKS.filter(d => {
+    if (!query) return true;
+    const list = d[currentMode];
+    const inIng = list.some(i => i.name.toLowerCase().includes(query));
+    return d.name.toLowerCase().includes(query) || d.movie.toLowerCase().includes(query) || inIng;
+  });
+
+  jumpBar.innerHTML = filtered.map(d =>
+    `<a class="jump-pill" href="#drink-${d.id}">#${d.id} ${d.name}</a>`
+  ).join("");
+
+  container.innerHTML = filtered.map(d => {
+    const items = d[currentMode];
+    const ingHtml = items.map((item, idx) => {
+      const key = `${d.id}-${currentMode}-${idx}`;
+      const isChecked = checkedItems.has(key);
+      return `
+        <li class="ing-item ${isChecked ? "checked" : ""}" onclick="toggleCheck('${key}')">
+          <span class="check-box">${isChecked ? "✓" : ""}</span>
+          <span class="amt">${formatAmt(item.amt, item.unit)}</span>
+          <span>${item.name}</span>
+        </li>
+      `;
+    }).join("");
+
+    return `
+      <section class="drink-card" id="drink-${d.id}">
+        <div class="card-head">
+          <div>
+            <span class="drink-num">#${d.id}</span>
+            <h2 class="drink-title">${d.name}</h2>
+            <div class="drink-sub">${d.movie}</div>
+          </div>
+          <span class="glass-badge">${d.glass}</span>
+        </div>
+        <ul class="ing-list">${ingHtml}</ul>
+        <div class="prep-box">
+          <div><strong>Build:</strong> ${d.method}</div>
+          <div class="garnish-line"><strong>Garnish:</strong> ${d.garnish}</div>
+        </div>
+      </section>
+    `;
+  }).join("");
+}
+
+render();
+</script>
+</body>
+</html>
